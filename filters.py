@@ -23,7 +23,7 @@ def apply(jobs: list[JobPost], request: SearchRequest) -> list[JobPost]:
 def _filter_by_hours_old(jobs: list[JobPost], request: SearchRequest) -> list[JobPost]:
     if not request.hours_old:
         return jobs
-    cutoff = date.today() - timedelta(hours=request.hours_old)
+    cutoff = date.today() - timedelta(days=max(1, request.hours_old // 24))
     result = []
     for job in jobs:
         # If we have no date, give it the benefit of the doubt and include it

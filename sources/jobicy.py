@@ -110,5 +110,11 @@ def _parse_tags(industry: Any) -> list[str]:
     if not industry:
         return []
     if isinstance(industry, list):
-        return [str(i) for i in industry]
+        flat = []
+        for item in industry:
+            if isinstance(item, list):
+                flat.extend(str(i) for i in item)
+            else:
+                flat.append(str(item))
+        return flat
     return [str(industry)]
