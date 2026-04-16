@@ -8,7 +8,6 @@ results to the caller.
 
 from __future__ import annotations
 
-import asyncio
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -18,8 +17,7 @@ DB_PATH = Path(__file__).parent / "dedup.db"
 DEDUP_WINDOW_DAYS = 7
 
 
-async def _get_db() -> aiosqlite.Connection:
-    db = await aiosqlite.connect(DB_PATH)
+async def _init_db(db: aiosqlite.Connection) -> None:
     await db.execute(
         """
         CREATE TABLE IF NOT EXISTS seen_jobs (
@@ -29,7 +27,6 @@ async def _get_db() -> aiosqlite.Connection:
         """
     )
     await db.commit()
-    return db
 
 
 async def filter_new(urls: list[str]) -> list[str]:
@@ -37,7 +34,8 @@ async def filter_new(urls: list[str]) -> list[str]:
     if not urls:
         return []
     cutoff = (date.today() - timedelta(days=DEDUP_WINDOW_DAYS)).isoformat()
-    async with await _get_db() as db:
+    async with aiosqlite.connect(DB_PATH) as db:
+        await _init_db(db)
         placeholders = ",".join("?" * len(urls))
         async with db.execute(
             f"SELECT url FROM seen_jobs WHERE url IN ({placeholders}) AND first_seen >= ?",
@@ -52,7 +50,8 @@ async def mark_seen(urls: list[str]) -> None:
     if not urls:
         return
     today = date.today().isoformat()
-    async with await _get_db() as db:
+    async with aiosqlite.connect(DB_PATH) as db:
+        await _init_db(db)
         await db.executemany(
             "INSERT OR IGNORE INTO seen_jobs (url, first_seen) VALUES (?, ?)",
             [(u, today) for u in urls],
@@ -63,7 +62,8 @@ async def mark_seen(urls: list[str]) -> None:
 async def purge_expired() -> int:
     """Delete records older than DEDUP_WINDOW_DAYS. Returns number of rows deleted."""
     cutoff = (date.today() - timedelta(days=DEDUP_WINDOW_DAYS)).isoformat()
-    async with await _get_db() as db:
+    async with aiosqlite.connect(DB_PATH) as db:
+        await _init_db(db)
         cursor = await db.execute(
             "DELETE FROM seen_jobs WHERE first_seen < ?", (cutoff,)
         )
