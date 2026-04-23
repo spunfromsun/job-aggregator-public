@@ -5,3 +5,5 @@ pydantic==2.8.2
 pydantic-settings==2.4.0
 python-dotenv==1.0.1
 aiosqlite==0.20.0
+beautifulsoup4==4.12.3
+python-jobspy==1.1.82

@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import dedup
 import filters
 from models import JobPost, SearchRequest, SearchMeta, SearchResponse
-from sources import adzuna, jobicy, remoteok, remotive, reed
+from sources import adzuna, aijobs, cord, himalayas, indeed, jobicy, remoteok, remotive, reed
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,6 +43,10 @@ SOURCE_MAP = {
     "remotive": remotive.fetch,
     "adzuna": adzuna.fetch,
     "reed": reed.fetch,
+    "himalayas": himalayas.fetch,
+    "aijobs": aijobs.fetch,
+    "cord": cord.fetch,
+    "indeed": indeed.fetch,
 }
 
 
